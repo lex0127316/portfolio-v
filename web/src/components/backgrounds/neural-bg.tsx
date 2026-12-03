@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/cn";
 import {
@@ -60,20 +60,30 @@ export function NeuralBg({
   const appliedAnimationSpeed = animationSpeed ?? palette.animationSpeed;
   const appliedColorShift = colorShift ?? palette.colorShift;
 
-  useEffect(() => {
-    controllerRef.current = createNeuralBackground(canvasRef.current, {
+  // Reads the latest colours without making them effect dependencies, so a
+  // theme change goes through the setters below instead of rebuilding WebGL.
+  const createController = useEffectEvent(() =>
+    createNeuralBackground(canvasRef.current, {
       hue: appliedHue,
       saturation: appliedSaturation,
       chroma: appliedChroma,
       animationSpeed: appliedAnimationSpeed,
       colorShift: appliedColorShift,
-    });
+    }),
+  );
+
+  // The canvas only exists once mounted, so start the background then.
+  useEffect(() => {
+    if (!mounted) {
+      return;
+    }
+    controllerRef.current = createController();
 
     return () => {
       controllerRef.current?.destroy();
       controllerRef.current = null;
     };
-  }, []);
+  }, [mounted]);
 
   useEffect(() => {
     controllerRef.current?.setHue(appliedHue);

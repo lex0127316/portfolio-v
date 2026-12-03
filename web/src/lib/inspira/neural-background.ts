@@ -223,6 +223,10 @@ export function createNeuralBackground(
     const width = canvas.clientWidth || window.innerWidth;
     const height = canvas.clientHeight || window.innerHeight || 1;
     renderer.setSize(width, height);
+    // OGL pins the canvas's CSS size in px. Clear it so the stylesheet keeps the
+    // canvas sized to its container and later resizes measure the real size.
+    canvas.style.removeProperty("width");
+    canvas.style.removeProperty("height");
     if (mesh.program?.uniforms?.u_ratio) {
       mesh.program.uniforms.u_ratio.value = width / height;
     }
