@@ -9,24 +9,26 @@ type ContrastCursorProps = {
   className?: string;
 };
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const COARSE_POINTER_QUERY = "(pointer: coarse)";
+
+const subscribeToCursorPrefs = (onChange: () => void) => {
+  const queries = [window.matchMedia(REDUCED_MOTION_QUERY), window.matchMedia(COARSE_POINTER_QUERY)];
+  queries.forEach((query) => query.addEventListener("change", onChange));
+  return () => queries.forEach((query) => query.removeEventListener("change", onChange));
+};
+
+const getCursorEnabled = () =>
+  !window.matchMedia(REDUCED_MOTION_QUERY).matches && !window.matchMedia(COARSE_POINTER_QUERY).matches;
+
+const getServerCursorEnabled = () => false;
+
 export function ContrastCursor({ size = 32, className }: ContrastCursorProps) {
   const cursorRef = React.useRef<HTMLDivElement>(null);
   const rafRef = React.useRef<number | null>(null);
   const targetRef = React.useRef({ x: -100, y: -100 });
   const currentRef = React.useRef({ x: -100, y: -100 });
-  const [isEnabled, setIsEnabled] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    if (prefersReducedMotion || coarsePointer) {
-      return;
-    }
-    setIsEnabled(true);
-  }, []);
+  const isEnabled = React.useSyncExternalStore(subscribeToCursorPrefs, getCursorEnabled, getServerCursorEnabled);
 
   React.useEffect(() => {
     if (!isEnabled) {

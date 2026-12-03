@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/cn";
 import {
   createNeuralBackground,
   type NeuralBackgroundController,
 } from "@/lib/inspira/neural-background";
+import { useIsClient } from "@/lib/use-is-client";
 
 type NeuralBgProps = {
   hue?: number;
@@ -46,11 +47,7 @@ export function NeuralBg({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const controllerRef = useRef<NeuralBackgroundController | null>(null);
   const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   const palette = useMemo(() => (resolvedTheme === "dark" ? darkPalette : lightPalette), [resolvedTheme]);
   const toneClass =

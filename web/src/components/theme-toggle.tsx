@@ -1,18 +1,16 @@
 "use client";
 
-import * as React from "react";
 import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/cn";
 import { startThemeTransition } from "@/lib/theme";
+import { useIsClient } from "@/lib/use-is-client";
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = useIsClient();
   const isDark = mounted ? (theme ?? resolvedTheme) === "dark" : false;
-
-  React.useEffect(() => setMounted(true), []);
 
   const handleToggle = () => {
     const nextTheme = isDark ? "light" : "dark";
