@@ -1,12 +1,5 @@
 import type { NextConfig } from "next";
-import nextPWA from "next-pwa";
-
-const withPWA = nextPWA({
-  dest: "public",
-  disable: process.env.NODE_ENV === "development",
-  register: true,
-  skipWaiting: true,
-});
+import { withSerwist } from "@serwist/turbopack";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -27,4 +20,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPWA(nextConfig);
+// Keeps esbuild out of the server bundle; the service worker itself is set up
+// in src/app/serwist/[path]/route.ts and registered in src/app/layout.tsx.
+export default withSerwist(nextConfig);

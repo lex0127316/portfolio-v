@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { SerwistProvider } from "@serwist/turbopack/react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Navigation } from "@/components/navigation";
@@ -140,27 +141,30 @@ export default function RootLayout({
         )}
       >
         <script dangerouslySetInnerHTML={{ __html: themeInitializer }} suppressHydrationWarning />
-        <ThemeProvider>
-          <ThemeTransitionLoader />
-          <ScrollIndicator />
-          <FluidCursor className="hidden md:block" />
-          <ContrastCursor />
-          <NeuralBg className="opacity-90" />
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-          >
-            Skip to content
-          </a>
-          <div className="noise-layer" aria-hidden />
-          <div className="relative z-10 flex min-h-screen flex-col">
-            <Navigation />
-            <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12">
-              {children}
-            </main>
-            <Footer />
-          </div>
-        </ThemeProvider>
+        {/* Registers the service worker; like next-pwa before it, not in development. */}
+        <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"}>
+          <ThemeProvider>
+            <ThemeTransitionLoader />
+            <ScrollIndicator />
+            <FluidCursor className="hidden md:block" />
+            <ContrastCursor />
+            <NeuralBg className="opacity-90" />
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+            >
+              Skip to content
+            </a>
+            <div className="noise-layer" aria-hidden />
+            <div className="relative z-10 flex min-h-screen flex-col">
+              <Navigation />
+              <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12">
+                {children}
+              </main>
+              <Footer />
+            </div>
+          </ThemeProvider>
+        </SerwistProvider>
         <script
           type="application/ld+json"
           suppressHydrationWarning
