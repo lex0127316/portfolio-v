@@ -11,12 +11,14 @@ const projectFieldsSchema = z.object({
   title: z.string(),
   subtitle: z.string().optional().default(""),
   description: z.string(),
-  preview: z.string().url().optional().default(""),
+  // prefault keeps zod 3's behaviour: the "" default is still URL-checked, so
+  // an entry without a preview fails validation and is skipped.
+  preview: z.url().optional().prefault(""),
   tech: z.array(z.string()).default([]),
   metrics: z.string().optional().default(""),
   year: z.string().optional().default(""),
-  liveUrl: z.string().url().optional(),
-  repoUrl: z.string().url().optional(),
+  liveUrl: z.url().optional(),
+  repoUrl: z.url().optional(),
 });
 
 const heroSchema = z.object({
@@ -51,7 +53,7 @@ const mapProjectEntry = (entry: Entry): Project | null => {
   });
 
   if (!parsed.success) {
-    console.warn("Invalid CMS project entry", parsed.error.flatten());
+    console.warn("Invalid CMS project entry", z.flattenError(parsed.error));
     return null;
   }
 
